@@ -15,9 +15,9 @@ and your phone app keep working alongside it.
 
 ![Pass for macOS main window](docs/images/main.png)
 
-> **Status:** early development. You can browse, search, view, copy and type entries, add and edit
-> them with a password and passphrase generator, organize the store (rename, move, delete, new
-> folders) and sync it with git. Screenshots use a demo store with made-up data.
+> **Status:** early development (0.x). You can browse, search, view, copy and type entries, add and
+> edit them with a password and passphrase generator, organize the store, sync it with git, manage
+> several stores and choose who can read each folder. Screenshots use a demo store with made-up data.
 
 ## Features
 
@@ -73,6 +73,11 @@ and your phone app keep working alongside it.
   menu) lists the keys in your keyring. Tick the people who should read that folder, or the whole
   store, and pass re-encrypts its entries (`pass init -p`) and commits, with a progress bar. It warns
   before you leave out your own key, and about keys gpg won't use until you've signed them.
+- **Keys**: **Import a Key…** (from a file, pasted text or the person's mail domain via Web Key
+  Directory; secret keys are refused, and the app never signs or trusts a key for you), **Replace a
+  Key…** (Pass for macOS menu) to swap a key in every `.gpg-id` that names it and re-encrypt, and
+  warnings when a key the store encrypts for has expired or expires within 30 days. The health report
+  also lists entries encrypted for other keys than their folder's `.gpg-id`.
 - **Several stores**, for example personal and team: switch from the menu above the tree or with
   File ▸ Switch Store (⌃⌘1 to ⌃⌘9). Each keeps its own favorites and recents. Add, rename, reorder
   and remove them in Settings ▸ Stores; removing only takes a store off the list.
@@ -183,14 +188,15 @@ gpgconf --kill gpg-agent
 keys and the store), and shows a command to copy for anything that's missing.
 
 The app uses `$PASSWORD_STORE_DIR` or `~/.password-store`. To use other stores too, add them with
-**File → Switch Store → Add Existing Store…**, or in **Settings → General**.
+**File → Switch Store → Add Existing Store…**, or in **Settings → Stores**.
 
 ### No store yet?
 
 **Pass for macOS → Create or Clone a Store…** (also offered when no store is found) sets one up:
 
 - **Create a New Store** runs `pass init` for the keys you tick (any secret key in your keyring that
-  can encrypt) and, unless you turn it off, `pass git init` so every change is committed.
+  can encrypt) and, unless you turn it off, `pass git init` so every change is committed. No key yet?
+  **Create a Key…** has gpg make one; gpg asks for the passphrase itself, so the app never sees it.
 - **Clone from Git** runs `git clone` from an SSH or https address, or a folder on this Mac. Git can't
   ask for a password here, so load your SSH key into ssh-agent or the keychain, or use a credential
   helper. You need one of the secret keys the store is encrypted for to read it.
@@ -272,13 +278,16 @@ the password and are never searched.
 **Version 3**
 - [ ] macOS AutoFill extension for Safari and other apps ([plan](docs/autofill-plan.md))
 
-What changed in each version is in [CHANGELOG.md](CHANGELOG.md). The full list of planned features, including pass features not exposed yet, more git features, and ideas
-from 1Password and KeePassXC, is in [TODO.md](TODO.md).
+[CHANGELOG.md](CHANGELOG.md) lists notable changes by date and is kept by hand.
+Release notes are on [GitHub Releases](https://github.com/mdellavo/pass-macos/releases). The full list
+of planned features, including pass features not exposed yet, more git features, and ideas from
+1Password and KeePassXC, is in [TODO.md](TODO.md).
 
 ## Development
 
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # if xcode-select points at the Command Line Tools
+swift build                     # debug build of PassCore and the app
 swift test                      # unit tests plus integration tests with a throwaway GNUPGHOME
 scripts/build-app.sh            # dist/Pass for macOS.app (UNIVERSAL=1 for arm64 + x86_64)
 scripts/capture-screenshots.sh  # regenerate docs/images from a demo store with made-up data
@@ -312,6 +321,6 @@ Pass for macOS ships as a Homebrew cask in the `mdellavo/homebrew-tap` repositor
 
 Pass for macOS is free software, licensed under the [GNU General Public License v3.0](LICENSE).
 
-The passphrase generator uses [EFF's Long Wordlist](https://www.eff.org/dice) by the Electronic Frontier
+The passphrase generator uses [EFF Large Wordlist](https://www.eff.org/dice) by the Electronic Frontier
 Foundation, licensed under [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). The dice numbers
 were removed; the words are unchanged (`Sources/PassCore/Wordlist.swift`).

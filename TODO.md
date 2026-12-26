@@ -18,7 +18,8 @@ Already done, so not listed: browsing, fuzzy and field search, masked fields, se
 unlock, auto-lock, Quick Access, menu bar, Auto-Type, one-time codes, QR codes, Large Type, tags,
 expiry, favorites, recents, history from git, binary previews, add and edit, password and passphrase
 generator, rename, move, delete, new folders, git commit, fetch, pull and push, and git marks in the tree.
-Items ticked below shipped since this list was first written; `CHANGELOG.md` says in which version.
+Items ticked below shipped since this list was first written; `CHANGELOG.md` (by date) and the GitHub
+releases say when.
 
 ---
 
@@ -297,14 +298,14 @@ rewrite stays Delete Permanently.
 ## 4. Housekeeping
 
 - [x] **App icon.**
-- [x] **Changelog** (`CHANGELOG.md`, Keep a Changelog format).
+- [x] **Changelog** (`CHANGELOG.md`, notable changes by date, kept by hand).
 - [ ] **Next: Developer ID signing and notarization** (already in the README roadmap). Without them,
       every upgrade asks for Open Anyway and resets the Accessibility permission. The browser extension
       and AutoFill both need them too. The release workflow and `scripts/release.sh` are ready: what's
       missing is an Apple Developer Program membership, a Developer ID Application certificate, an App
       Store Connect API key, and the six repository secrets that hold them.
-- [ ] **Next: Release notes from the changelog.** Have the release workflow copy the version's
-      `CHANGELOG.md` section into the GitHub release, so the two never differ.
+- [ ] **Next: Release notes from the changelog.** Have the release workflow copy the changelog's
+      entries since the last release into the GitHub release, instead of `--generate-notes`.
 - [ ] **Next: Mention new versions.** Check the GitHub releases feed (opt-in, or with Homebrew's
       `livecheck`) and show "Version X is available: `brew upgrade --cask pass-macos`". Don't build an
       auto-updater: Homebrew owns the install.
