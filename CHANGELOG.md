@@ -6,6 +6,7 @@ Notable changes by date. Add an entry under the date when you make a notable cha
 
 - Refreshed the README and AGENTS.md: documented key import, key replacement and key expiry warnings, fixed the Settings path for the store list, and added how to verify a change
 - Replaced the per-version changelog with this date-based one
+- Updated the CI and release workflows to actions/checkout v7 and added Dependabot updates for GitHub Actions
 
 ## 2026-12-15
 
