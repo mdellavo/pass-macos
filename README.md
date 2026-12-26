@@ -278,8 +278,7 @@ the password and are never searched.
 **Version 3**
 - [ ] macOS AutoFill extension for Safari and other apps ([plan](docs/autofill-plan.md))
 
-[CHANGELOG.md](CHANGELOG.md) lists every change by date. It is generated from the git history by
-`scripts/changelog.sh` and regenerated automatically on each push to `main`, so don't edit it by hand.
+[CHANGELOG.md](CHANGELOG.md) lists notable changes by date and is kept by hand.
 Release notes are on [GitHub Releases](https://github.com/mdellavo/pass-macos/releases). The full list
 of planned features, including pass features not exposed yet, more git features, and ideas from
 1Password and KeePassXC, is in [TODO.md](TODO.md).
@@ -299,7 +298,7 @@ scripts/capture-screenshots.sh  # regenerate docs/images from a demo store with 
 | `Sources/PassCore` | Logic with no UI: tools, processes, store scanning, search, parsing, TOTP, git, clipboard |
 | `Sources/PassForMacOS` | The SwiftUI app |
 | `Tests/PassCoreTests` | Swift Testing suites |
-| `scripts/` | Build, release, changelog, demo store and screenshot scripts |
+| `scripts/` | Build, release, demo store and screenshot scripts |
 | `docs/` | GitHub Pages site and images |
 | `packaging/` | Homebrew cask template |
 
