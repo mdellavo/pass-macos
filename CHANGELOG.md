@@ -7,6 +7,7 @@ Notable changes by date. Add an entry under the date when you make a notable cha
 - Added a setup check that finds more than one GnuPG (GPG Suite and Homebrew, say), says which one the app and pass each use and whether they share a gpg-agent, and shows the command to restart the agent
 - Changed the menu bar panel and Quick Access so a click on a row copies the password and closes the panel, like ↩; holding ⌥, ⌃, ⇧ or ⌘ copies the username or code, Auto-Types, or opens the entry
 - Added a Setup Assistant that opens when gpg, a secret key or the store is missing: it installs Homebrew in Terminal, runs brew install for gnupg, pass and pinentry-mac, shows the passphrase prompt command to copy, then picks or creates a key and creates or clones the store
+- Released version 0.7.0
 
 ## 2026-12-26
 
