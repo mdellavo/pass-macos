@@ -5,8 +5,9 @@ import SwiftUI
 
 // MARK: - Shared search-and-copy view
 
-/// Type to search, ↩ copies the password, ⌥↩ the username, ⌘↩ opens the entry in the main
-/// window, esc closes. Used by the menu bar panel and the global Quick Access panel.
+/// Type to search, ↩ (or a click on a row) copies the password, ⌥ the username, ⌃ the one-time
+/// code, ⇧ types the login, ⌘ opens the entry in the main window; esc closes. Used by the menu bar
+/// panel and the global Quick Access panel.
 struct QuickAccessView: View {
     @Environment(AppModel.self) private var model
     /// Closes the containing panel.
@@ -42,12 +43,7 @@ struct QuickAccessView: View {
                     .onKeyPress(.upArrow) { move(-1); return .handled }
                     .onKeyPress(.escape) { onDismiss(); return .handled }
                     .onKeyPress(keys: [.return]) { press in
-                        guard let node = currentNode else { return .handled }
-                        if press.modifiers.contains(.command) { open(node) }
-                        else if press.modifiers.contains(.shift) { autoType(node) }
-                        else if press.modifiers.contains(.option) { copy(node, .username) }
-                        else if press.modifiers.contains(.control) { copy(node, .oneTimeCode) }
-                        else { copy(node, .password) }
+                        if let node = currentNode { activate(node, modifiers: press.modifiers) }
                         return .handled
                     }
             }
@@ -58,6 +54,10 @@ struct QuickAccessView: View {
             ScrollViewReader { proxy in
                 List(results, selection: $highlighted) { node in
                     QuickAccessRow(node: node,
+                                   onClick: { modifiers in
+                                       highlighted = node.id
+                                       activate(node, modifiers: modifiers)
+                                   },
                                    onCopyPassword: { copy(node, .password) },
                                    onCopyUsername: { copy(node, .username) },
                                    onAutoType: { autoType(node) },
@@ -104,10 +104,11 @@ struct QuickAccessView: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 Text(text).lineLimit(2)
             case nil:
-                Text(showsFooter ? "↩ copy password · ⇧↩ type" : "↩ password · ⌥↩ username · ⌃↩ code · ⇧↩ type · ⌘↩ open")
+                Text(showsFooter ? "Click or ↩ to copy password · ⌥ username · ⇧ type"
+                     : "Click or ↩ password · ⌥ username · ⌃ code · ⇧ type · ⌘ open")
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .help("↩ copies the password, ⌥↩ the username, ⌃↩ the one-time code; ⇧↩ types the login into \(model.autoTypeTargetName ?? "the app you were using"); ⌘↩ opens the entry")
+                    .help("Click a row or press ↩ to copy the password. Hold ⌥ for the username, ⌃ for the one-time code, ⇧ to type the login into \(model.autoTypeTargetName ?? "the app you were using"), ⌘ to open the entry.")
             }
             Spacer()
             if showsFooter {
@@ -137,6 +138,15 @@ struct QuickAccessView: View {
 
     private var currentNode: StoreNode? {
         results.first { $0.id == highlighted } ?? results.first
+    }
+
+    /// ↩ and clicks do the same thing, chosen by the modifier keys held.
+    private func activate(_ node: StoreNode, modifiers: SwiftUI.EventModifiers) {
+        if modifiers.contains(.command) { open(node) }
+        else if modifiers.contains(.shift) { autoType(node) }
+        else if modifiers.contains(.option) { copy(node, .username) }
+        else if modifiers.contains(.control) { copy(node, .oneTimeCode) }
+        else { copy(node, .password) }
     }
 
     private func move(_ delta: Int) {
@@ -186,6 +196,8 @@ struct QuickAccessView: View {
 
 struct QuickAccessRow: View {
     let node: StoreNode
+    /// A click on the row itself, with the modifier keys held (not on its hover buttons).
+    let onClick: (SwiftUI.EventModifiers) -> Void
     let onCopyPassword: () -> Void
     let onCopyUsername: () -> Void
     let onAutoType: () -> Void
@@ -216,7 +228,23 @@ struct QuickAccessRow: View {
         .buttonStyle(.borderless)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .onTapGesture(count: 2, perform: onCopyPassword)
+        .onTapGesture { onClick(Self.modifiers(NSEvent.modifierFlags)) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Copies the password")
+        .accessibilityAction { onCopyPassword() }
+        .accessibilityAction(named: "Copy Username", onCopyUsername)
+        .accessibilityAction(named: "Auto-Type", onAutoType)
+        .accessibilityAction(named: "Open in Pass for macOS", onOpen)
+    }
+
+    static func modifiers(_ flags: NSEvent.ModifierFlags) -> SwiftUI.EventModifiers {
+        var modifiers: SwiftUI.EventModifiers = []
+        if flags.contains(.command) { modifiers.insert(.command) }
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.control) { modifiers.insert(.control) }
+        return modifiers
     }
 }
 

@@ -100,8 +100,8 @@ and your phone app keep working alongside it.
 - **Search inside entries** (opt-in): usernames, URLs, other plain fields and notes. Never passwords.
 - **Filters**: `user:alex`, `url:github`, `tag:finance`, `folder:work`, `is:expired`, `is:expiring`,
   `is:otp`, any other field name (`account:"main card"`), and `-` to exclude
-- **Quick Access** (⇧⌘Space by default): a search panel over any app. ↩ copies the password,
-  ⌥↩ the username, ⌃↩ the one-time code.
+- **Quick Access** (⇧⌘Space by default): a search panel over any app. ↩ or a click on a row
+  copies the password; hold ⌥ for the username, ⌃ for the one-time code. The menu bar panel works the same.
 - **Menu bar panel** with the same search, plus favorites and recent entries
 - **Auto-Type** (⇧⌘V, or ⇧↩ in Quick Access): types the username, Tab, password and Return into the
   app you were using. Sequences such as `{USERNAME}{ENTER}{DELAY 500}{PASSWORD}{ENTER}` can be set
@@ -246,7 +246,7 @@ the password and are never searched.
 | Pull, push | ⌥⌘K, ⇧⌘K |
 | Incoming and outgoing changes | ⇧⌃⌘K |
 | Switch to store 1 to 9 | ⌃⌘1 … ⌃⌘9 |
-| In Quick Access: copy password, username or code, Auto-Type, or open the entry | ↩, ⌥↩, ⌃↩, ⇧↩, ⌘↩ |
+| In Quick Access: copy password, username or code, Auto-Type, or open the entry | ↩, ⌥↩, ⌃↩, ⇧↩, ⌘↩ (or click a row with the same keys held) |
 
 ## Roadmap
 
