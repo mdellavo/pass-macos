@@ -25,6 +25,7 @@ struct PassForMacOSApp: App {
         }
         .commands {
             CommandGroup(after: .appInfo) {
+                Button("Setup Assistant…") { model.showSetupAssistant = true }
                 Button("Check Setup…") { model.showDiagnostics = true }
                 Button("Create or Clone a Store…") { model.showStoreSetup = true }
                 Button("Replace a Key…") { model.showKeyRotation = true }

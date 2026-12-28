@@ -65,6 +65,9 @@ struct ContentView: View {
         .sheet(isPresented: $model.showStoreSetup) {
             StoreSetupSheet()
         }
+        .sheet(isPresented: $model.showSetupAssistant) {
+            SetupAssistantSheet()
+        }
         .sheet(isPresented: $model.showRemoteChanges) {
             RemoteChangesSheet()
         }
@@ -117,6 +120,7 @@ struct SidebarView: View {
                 } actions: {
                     Button("Create or Clone a Store…") { model.showStoreSetup = true }
                         .buttonStyle(.borderedProminent)
+                    Button("Setup Assistant…") { model.showSetupAssistant = true }
                     SettingsLink { Text("Choose Store…") }
                 }
             } else if !model.searchText.isEmpty {

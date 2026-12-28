@@ -33,7 +33,8 @@ Swift Package Manager only: no Xcode project, no third-party dependencies, no li
   (`.github/workflows/ci.yml`, macos-15) runs `swift test` and `UNIVERSAL=1 scripts/build-app.sh release`.
 - For UI changes, build the app and try it, or re-run `scripts/capture-screenshots.sh` against the
   demo store. End-to-end checks: `PASS_MACOS_DEMO_SCENARIO=edit-check|watch-check|lock-check|health-check
-  scripts/capture-screenshots.sh` (see the rules below for what each covers).
+  scripts/capture-screenshots.sh` (see the rules below for what each covers). `setup-assistant` saves
+  each Setup Assistant step as an image, to review its layout.
 - Releases: push a `v<version>` tag; `.github/workflows/release.yml` tests, builds, publishes the GitHub
   release and, with `TAP_TOKEN`, updates the tap. Bump `Support/Info.plist` in the "Version x.y.z" commit.
 
@@ -177,6 +178,13 @@ date (`## YYYY-MM-DD`, UTC; create the heading if needed): a plain past-tense se
   points the setting at it (cleared for pass's default location). New keys (`StoreSetup.generateKey`,
   `NewKeySheet`) use `gpg --batch --quick-generate-key -- <user id>` with no passphrase option, so gpg-agent
   asks through pinentry and the app never sees the passphrase; existing user IDs are refused.
+- **Setup Assistant** (`SetupAssistant`, `SetupAssistantSheet`) opens at launch when `needsSetupAssistant`
+  (gpg, secret keys or store failing the setup check). The app runs only `brew install --formula` for fixed
+  formula names (`NONINTERACTIVE=1`, output streamed by `StreamingProcess`, which is only for output that is
+  never secret). The Homebrew installer needs the login password, so it runs in Terminal from a `.command`
+  file (`homebrewTerminalScript`), never from the app. gpg-agent.conf is still never edited: the
+  passphrase step shows `Diagnostics.pinentryCheck`'s command to copy. Its key and store steps reuse
+  `NewKeySheet` and `StoreSetupSheet`. `PASS_MACOS_DEMO_SCENARIO=setup-assistant` saves each step's image.
 - **Binary entries are previewed from memory** (`BinaryContent`, `BinaryEntryView`) behind a reveal key.
   Never write them to a temporary file, Quick Look included.
 - **Nothing decrypts while `AppModel.isLocked`.** With `unlockWithTouchID` on (the default) the app starts

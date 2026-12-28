@@ -11,6 +11,11 @@ struct StoreSetupSheet: View {
         var id: Self { self }
     }
 
+    /// Chosen when the list loads (the setup assistant passes the key it just made or found).
+    var preferredKey: String?
+    /// Shown as a Back button, when the setup assistant shows this as its last step.
+    var onBack: (() -> Void)?
+
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var mode = Mode.create
@@ -59,6 +64,9 @@ struct StoreSetupSheet: View {
                     .textSelection(.enabled)
             }
             HStack {
+                if let onBack {
+                    Button("Back", action: onBack).disabled(isWorking)
+                }
                 if isWorking {
                     ProgressView().controlSize(.small)
                     Text(mode == .create ? "Creating…" : "Cloning…").foregroundStyle(.secondary)
@@ -78,7 +86,11 @@ struct StoreSetupSheet: View {
             if location.isEmpty { location = Self.tilde(model.suggestedNewStoreURL) }
             let found = await StoreSetup.secretKeys(configuration: model.configuration)
             keys = found
-            if found.count == 1 { chosenKeys = [found[0].fingerprint] }
+            if let preferredKey, found.contains(where: { $0.fingerprint == preferredKey }) {
+                chosenKeys = [preferredKey]
+            } else if found.count == 1 {
+                chosenKeys = [found[0].fingerprint]
+            }
         }
         .onChange(of: mode) { problem = nil }
         .sheet(isPresented: $isCreatingKey) {

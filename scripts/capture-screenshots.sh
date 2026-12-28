@@ -13,6 +13,8 @@
 # that nothing decrypts while locked, and saves lock-check.png. PASS_MACOS_DEMO_SCENARIO=health-check
 # checks the health report, screen capture protection, and (online: the Have I Been Pwned range API
 # and github.com, with the demo's made-up passwords) the breach check and site icons.
+# PASS_MACOS_DEMO_SCENARIO=setup-assistant saves each step of the Setup Assistant
+# (setup-assistant-1.png to -4.png) without installing or creating anything.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$(mkdir -p "${1:-docs/images}" && cd "${1:-docs/images}" && pwd)"

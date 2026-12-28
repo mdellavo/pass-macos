@@ -252,6 +252,8 @@ final class AppModel {
     private(set) var remoteChanges: GitInfo.PendingChanges?
     /// The New or Clone Store sheet.
     var showStoreSetup = false
+    /// The setup assistant: tools, passphrase prompt, key and store, one step at a time.
+    var showSetupAssistant = false
     /// The folder whose keys the Who Can Read sheet is changing (`""` for the whole store).
     var recipientsRequest: RecipientsRequest?
     /// Entries re-encrypted so far, while `pass init -p` runs.
@@ -374,6 +376,12 @@ final class AppModel {
     var searchResults: [SearchResult] { StoreSearch.search(snapshot?.entries ?? [], query: searchQuery) }
     var hasSetupErrors: Bool { diagnostics.contains { $0.status == .error } }
 
+    /// gpg missing, no secret key or no store: a new user, so the setup assistant opens at launch
+    /// instead of the setup check. (pass alone missing doesn't count: gpg can decrypt without it.)
+    var needsSetupAssistant: Bool {
+        diagnostics.contains { ["gpg", "keys", "store"].contains($0.id) && $0.status == .error }
+    }
+
     /// The open entry, if it decrypted to text.
     var currentEntry: PassEntry? {
         if case .loaded(_, .text(let entry)) = detail { entry } else { nil }
@@ -411,7 +419,13 @@ final class AppModel {
         watchStore()
         await reloadStore()
         await runDiagnostics()
-        if hasSetupErrors { showDiagnostics = true } else { Task { await syncOnLaunch() } }
+        if needsSetupAssistant {
+            showSetupAssistant = true
+        } else if hasSetupErrors {
+            showDiagnostics = true
+        } else {
+            Task { await syncOnLaunch() }
+        }
         #if DEBUG
         if let demo = DemoDirector(model: self) { Task { await demo.run() } }
         #endif
@@ -638,6 +652,13 @@ final class AppModel {
         }
         watcher.start()
         self.watcher = watcher
+    }
+
+    /// Looks for the tools again (after the setup assistant installed some), then rechecks the setup.
+    func reloadTools() async {
+        let (fresh, _) = Self.loadSettings()
+        if fresh.tools != configuration.tools { configuration.tools = fresh.tools }
+        await runDiagnostics()
     }
 
     func runDiagnostics() async {

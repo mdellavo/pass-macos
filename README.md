@@ -174,6 +174,20 @@ scripts/build-app.sh            # builds dist/Pass for macOS.app
 cp -R "dist/Pass for macOS.app" /Applications/
 ```
 
+### Setup Assistant
+
+New to pass? On first launch (or **Pass for macOS → Setup Assistant…**) the app walks you through it,
+one step at a time, and skips what's already done:
+
+1. **Install the tools.** If Homebrew is missing, it opens Homebrew's installer in Terminal, where you
+   type your login password (the app never sees it). Then it runs `brew install gnupg pass
+   pinentry-mac` for whatever is missing and shows brew's output.
+2. **Passphrase prompt.** Shows the `gpg-agent.conf` line below to copy. The app doesn't change your gpg
+   settings itself.
+3. **Your key.** Pick a secret key, or create one (`gpg --quick-generate-key`; gpg asks for the
+   passphrase in its own window).
+4. **Password store.** Create a new store or clone one, as in the next section.
+
 ### Set up the passphrase prompt
 
 Pass for macOS needs a graphical pinentry so GnuPG can ask for your passphrase. Add this line to

@@ -50,6 +50,15 @@ struct DiagnosticsView: View {
             }
             HStack {
                 Button("Check Again") { Task { await model.runDiagnostics() } }
+                if model.needsSetupAssistant {
+                    Button("Open Setup Assistant…") {
+                        dismiss()
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(400))
+                            model.showSetupAssistant = true
+                        }
+                    }
+                }
                 Spacer()
                 Button("Done") { dismiss() }
                     .keyboardShortcut(.defaultAction)

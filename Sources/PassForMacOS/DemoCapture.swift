@@ -3,6 +3,7 @@ import AppKit
 import Vision
 import ImageIO
 import PassCore
+import SwiftUI
 import UniformTypeIdentifiers
 
 /// Debug builds only: drives the UI through a scripted tour and saves window images and
@@ -40,6 +41,9 @@ final class DemoDirector {
         }
         if ProcessInfo.processInfo.environment["PASS_MACOS_DEMO_SCENARIO"] == "health-check" {
             return await healthCheck()
+        }
+        if ProcessInfo.processInfo.environment["PASS_MACOS_DEMO_SCENARIO"] == "setup-assistant" {
+            return await setupAssistantCapture()
         }
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         await waitUntil { self.model.snapshot != nil && self.mainWindow != nil }
@@ -1249,6 +1253,25 @@ final class DemoDirector {
     private func bringForward() {
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Saves each step of the setup assistant (setup-assistant-<step>.png), to review the layout.
+    /// Nothing is installed or created: the steps are only drawn.
+    private func setupAssistantCapture() async {
+        try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        await waitUntil { self.model.snapshot != nil }
+        for step in SetupAssistant.Step.allCases {
+            let host = NSHostingView(rootView: SetupAssistantSheet(initialStep: step).environment(model))
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 560),
+                                  styleMask: [.titled], backing: .buffered, defer: false)
+            window.contentView = host
+            window.center()
+            window.orderFrontRegardless()
+            await pause(2.0)
+            save(window, "setup-assistant-\(step.rawValue + 1)")
+            window.orderOut(nil)
+        }
+        finish("setup assistant saved")
     }
 
     private func save(_ window: NSWindow, _ name: String) {

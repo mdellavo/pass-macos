@@ -93,7 +93,7 @@ public enum Diagnostics {
         return checks
     }
 
-    static func pinentryCheck(gnupgHome: URL) -> DiagnosticCheck {
+    public static func pinentryCheck(gnupgHome: URL) -> DiagnosticCheck {
         let confURL = gnupgHome.appendingPathComponent("gpg-agent.conf")
         let fix = "echo \"pinentry-program $(brew --prefix)/bin/pinentry-mac\" >> \(confURL.path) && gpgconf --kill gpg-agent"
         let conf = (try? String(contentsOf: confURL, encoding: .utf8)) ?? ""
