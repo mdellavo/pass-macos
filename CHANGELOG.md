@@ -2,6 +2,10 @@
 
 Notable changes by date. Add an entry under the date when you make a notable change.
 
+## 2026-12-28
+
+- Added a setup check that finds more than one GnuPG (GPG Suite and Homebrew, say), says which one the app and pass each use and whether they share a gpg-agent, and shows the command to restart the agent
+
 ## 2026-12-26
 
 - Refreshed the README and AGENTS.md: documented key import, key replacement and key expiry warnings, fixed the Settings path for the store list, and added how to verify a change

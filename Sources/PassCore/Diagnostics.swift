@@ -51,6 +51,9 @@ public enum Diagnostics {
                                 fixCommand: "brew install pass"))
         }
 
+        // More than one GnuPG (GPG Suite and Homebrew, say), or pass running a different one.
+        if let installs = await GPGInstalls.check(configuration: configuration) { checks.append(installs) }
+
         // pinentry: without a graphical pinentry, gpg cannot ask for a passphrase from a GUI app.
         checks.append(pinentryCheck(gnupgHome: configuration.effectiveGnupgHome))
 

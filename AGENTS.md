@@ -167,6 +167,9 @@ date (`## YYYY-MM-DD`, UTC; create the heading if needed): a plain past-tense se
   named in any `.gpg-id` (yours and teammates'), and keeps expired user ids so email lines still match. Its
   warnings go to the setup check, the line under the tree (`keyExpiryWarnings`, refreshed with the setup check
   and when the app comes back after 6 hours) and the health report. Fix commands are shown, never run.
+  `GPGInstalls` (setup check) finds each GnuPG once (symlinks resolved), reads versions and agent sockets
+  with `gpgconf --list-dirs`, works out pass's gpg the way pass does (`gpg2` anywhere on the PATH wins), and asks
+  the running agent its version with `gpg-connect-agent --no-autostart`, so the check never starts an agent.
 - **Store setup** (`StoreSetup`, `StoreSetupSheet`): new stores go through `pass init -- <fingerprints>` and
   `pass git init`; clones through `GitSync.clone` (`-c protocol.ext.allow=never`, `--` before the address, a
   timeout, and nothing left behind on failure). `StoreSetup.validateRemote` refuses options, `transport::`

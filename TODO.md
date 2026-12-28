@@ -76,7 +76,7 @@ user's config or keyring trust. These items read gpg's state, or run gpg so that
     runs.
   - An expired encryption subkey makes `pass insert` fail with an unclear error. Classify that error
     too, and point to `gpg --quick-set-expire` as a command to copy.
-- [ ] **Next: Detect two gpg installs.** GPG Suite and Homebrew gpg installed together mean two agents,
+- [x] **Detect two gpg installs.** GPG Suite and Homebrew gpg installed together mean two agents,
       sockets that don't match, and the wrong pinentry.
   - Add a setup check that finds both and compares `gpgconf --list-dirs agent-socket` for each one.
   - Explain which one the app uses (`PassConfiguration`), with a command to copy. Never fix it for the
